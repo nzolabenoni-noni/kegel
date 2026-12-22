@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172238">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kegel 30">
+<title>Kegel 30 jours</title>
+<meta name="claude:search" content="Application en français d’exercices de Kegel (plancher pelvien) sur 30 jours, avec des exercices du bassin en complément. Un cercle animé et un minuteur guident les contractions et le repos, et une grille suit la progression.">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#172238;--soft:#56627a;--line:#d5dce6;--go:#a8326e;--rest:#17807a;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111a2b;--card:#1a253a;--ink:#eef2f8;--soft:#a9b4ca;--line:#303d58;--go:#e06aa6;--rest:#4cbdb3;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111a2b;--card:#1a253a;--ink:#eef2f8;--soft:#a9b4ca;--line:#303d58;--go:#e06aa6;--rest:#4cbdb3;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:20px 16px 40px}
+h1{font-size:2rem;font-weight:800;line-height:1.1;margin:0}
+h2{font-size:1.15rem;margin:32px 0 10px}
+p{margin:6px 0}.soft{color:var(--soft)}
+.stage{text-align:center;margin-top:18px}
+.ring{width:230px;height:230px;margin:auto;border:2px dashed var(--line);border-radius:50%;display:grid;place-items:center;position:relative}
+.dot{position:absolute;inset:14px;border-radius:50%;background:var(--rest);transition:transform .8s ease,background .4s}
+.go .dot{transform:scale(.62);background:var(--go)}
+.count{position:relative;color:var(--bg);font-size:3.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+#phase{font-size:1.5rem;font-weight:800;margin-top:12px}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--rest);outline-offset:2px}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink);width:100%;font-size:1.1rem;margin-top:12px}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.grid button{padding:8px 0;line-height:1.1}
+.grid small{display:block;font-size:.6rem;letter-spacing:1px;height:10px;color:var(--rest)}
+.grid .done{background:var(--rest);border-color:var(--rest);color:var(--bg)}.grid .done small{color:var(--bg)}
+.grid .sel{outline:3px solid var(--go)}
+li{margin-bottom:6px}
+.move{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.move h3{margin:0;font-size:1rem}
+#demo text{display:none}
+.move svg,#demo svg,#kegelfig svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto 8px;fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<main>
+<h1>Kegel 30 jours</h1>
+<p class="soft" id="info"></p>
+
+<section class="stage" id="stage">
+<div id="demo"></div>
+<div class="ring"><div class="dot"></div><div class="count" id="count">▶</div></div>
+<div id="phase" aria-live="polite">Prêt ?</div>
+<p class="soft" id="step">Installez-vous confortablement et respirez.</p>
+<button class="main" id="start">Commencer la séance</button>
+<div class="row">
+<button id="stop">Arrêter</button>
+<button id="sound" aria-pressed="true">Son : oui</button>
+</div>
+</section>
+
+<h2>Votre progression</h2>
+<p class="soft" id="total"></p>
+<div class="grid" id="grid"></div>
+<p class="soft">Un jour est validé après 3 séances (matin, midi, soir). Chaque point représente une séance.</p>
+
+<h2>Exercices du bassin</h2>
+<p class="soft">En complément, 2 à 3 fois par semaine. Bougez doucement, sans bloquer la respiration. Si vous êtes enceinte, évitez de rester longtemps sur le dos.</p>
+<div id="moves"></div>
+
+<h2>Trouver les bons muscles</h2>
+<div id="kegelfig"></div>
+<p class="soft">Schéma simplifié : le plancher pelvien (en rose) remonte quand vous contractez, puis redescend quand vous relâchez.</p>
+<ul>
+<li>Serrez et remontez comme pour retenir un gaz et l’urine en même temps.</li>
+<li>Ne contractez ni le ventre, ni les fesses, ni les cuisses. Continuez à respirer.</li>
+<li>Relâchez complètement après chaque contraction.</li>
+<li>Ne faites pas ces exercices pendant que vous urinez.</li>
+<li>Si c’est trop difficile, répétez le même jour avant de passer au suivant.</li>
+</ul>
+<p class="soft">Arrêtez en cas de douleur. Consultez un professionnel de santé avant de commencer si vous avez des douleurs pelviennes, des troubles urinaires, une opération récente, une grossesse compliquée ou un accouchement récent. Cette application ne remplace pas un avis médical.</p>
+<button id="reset">Réinitialiser la progression</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='kegel30';
+let data={};
+try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+// [durée de contraction, répétitions longues, contractions rapides]
+const plan=d=>[[3,8,8],[4,10,8],[5,10,10],[6,10,10],[8,10,10],[10,10,10]][Math.floor((d-1)/5)];
+const nextDay=()=>{for(let d=1;d<=30;d++)if((data[d]||0)<3)return d;return 30};
+let day=nextDay(),steps=[],i=0,left=0,timer=null,running=false,last=0,sound=true,audio,lock,extra=false;
+
+function render(){
+  const [h,r,q]=plan(day);
+  $('info').textContent=`Jour ${day} : ${r} contractions de ${h} s, puis ${q} rapides. Séances faites : ${data[day]||0}/3.`;
+  const done=Array.from({length:30},(_,k)=>data[k+1]>=3).filter(Boolean).length;
+  $('total').textContent=done===30?'Programme terminé, les 30 jours sont validés.':`${done} jour(s) validé(s) sur 30`;
+  $('grid').innerHTML='';
+  for(let d=1;d<=30;d++){
+    const b=document.createElement('button'),n=data[d]||0;
+    b.innerHTML=`${d}<small>${'●'.repeat(n)}</small>`;
+    b.className=(n>=3?'done ':'')+(d===day?'sel':'');
+    b.setAttribute('aria-label',`Jour ${d}, ${n} séance(s) sur 3`);
+    b.onclick=()=>{halt();day=d;render();$('stage').scrollIntoView({behavior:'smooth'})};
+    $('grid').appendChild(b);
+  }
+}
+function build(){
+  const [h,r,q]=plan(day),s=[['Préparez-vous',5,false,'La séance commence.']];
+  for(let k=1;k<=r;k++)s.push(['Contractez',h,true,`Longue ${k}/${r}`],['Relâchez',Math.max(4,h),false,`Longue ${k}/${r}`]);
+  for(let k=1;k<=q;k++)s.push(['Contractez',1,true,`Rapide ${k}/${q}`],['Relâchez',2,false,`Rapide ${k}/${q}`]);
+  return s;
+}
+function beep(f){
+  if(!sound)return;
+  try{
+    const o=audio.createOscillator(),g=audio.createGain();
+    o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(audio.destination);
+    o.start();o.stop(audio.currentTime+.15);
+    navigator.vibrate&&navigator.vibrate(f>500?200:80);
+  }catch(e){}
+}
+function show(){
+  const [name,,go,label]=steps[i];
+  $('stage').classList.toggle('go',go);
+  $('phase').textContent=name;$('step').textContent=label;
+  $('count').textContent=Math.ceil(left);
+}
+function tick(){
+  const now=Date.now();
+  left-=Math.min((now-last)/1000,.5);last=now;
+  if(left<=0){
+    if(++i>=steps.length)return finish();
+    left=steps[i][1];beep(steps[i][2]?660:440);
+  }
+  show();
+}
+async function play(){
+  try{audio=audio||new AudioContext();audio.resume()}catch(e){}
+  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+}
+function pause(){
+  clearInterval(timer);running=false;
+  try{lock&&lock.release()}catch(e){}
+  if(steps.length)$('start').textContent='Reprendre';
+}
+function halt(){
+  pause();steps=[];extra=false;$('demo').innerHTML='';
+  $('stage').classList.remove('go');
+  $('count').textContent='▶';$('phase').textContent='Prêt ?';
+  $('step').textContent='Installez-vous confortablement et respirez.';
+  $('start').textContent='Commencer la séance';
+}
+function finish(){
+  if(extra){halt();beep(880);$('phase').textContent='Exercice terminé';$('step').textContent='Choisissez le suivant plus bas.';return}
+  halt();
+  data[day]=Math.min(3,(data[day]||0)+1);save();beep(880);
+  const full=data[day]>=3,finished=day;
+  if(full)day=nextDay();
+  render();
+  $('phase').textContent='Séance terminée';
+  $('step').textContent=full?`Jour ${finished} validé. Bravo !`:'Revenez plus tard dans la journée pour la suivante.';
+}
+$('start').onclick=()=>{
+  if(running)return pause();
+  if(!steps.length){steps=build();i=0;left=steps[0][1]}
+  play();running=true;last=Date.now();
+  $('start').textContent='Mettre en pause';
+  show();timer=setInterval(tick,100);
+};
+$('stop').onclick=halt;
+$('sound').onclick=e=>{sound=!sound;e.target.textContent='Son : '+(sound?'oui':'non');e.target.setAttribute('aria-pressed',sound)};
+let armed;
+$('reset').onclick=e=>{
+  if(!armed){armed=setTimeout(()=>{armed=0;e.target.textContent='Réinitialiser la progression'},4000);e.target.textContent='Toucher encore pour tout effacer';return}
+  clearTimeout(armed);armed=0;e.target.textContent='Réinitialiser la progression';
+  data={};save();halt();day=1;render();
+};
+// [nom, consigne, répétitions, phase 1 (s), phase 2 (s), nom 1, nom 2, effort]
+const moves=[
+['Respiration ventrale','Allongé, genoux pliés. Inspirez en gonflant le ventre et laissez le bassin se détendre, puis expirez lentement.',8,4,6,'Inspirez','Expirez',false],
+['Bascule du bassin','Sur le dos, genoux pliés. Plaquez le bas du dos au sol en expirant, puis revenez.',10,5,5,'Basculez','Revenez',true],
+['Pont fessier','Sur le dos, pieds au sol. Montez le bassin en serrant doucement le plancher pelvien, puis redescendez.',10,5,5,'Montez','Descendez',true],
+['Squat','Debout, pieds largeur d’épaules. Descendez comme pour vous asseoir, puis remontez en expirant et en contractant.',8,3,4,'Descendez','Remontez',true],
+['Chat et vache','À quatre pattes. Arrondissez le dos en expirant, puis creusez-le doucement en inspirant.',8,4,4,'Arrondissez','Creusez',true],
+['Posture de l’enfant','À genoux, fesses vers les talons, bras devant. Respirez et relâchez tout le bassin.',1,60,3,'Relâchez','Redressez-vous',false]];
+// tête, épaule, courbe du dos, hanche, genou, pied, coude, main (x,y) : pose 1 puis pose 2
+const poses=[
+['30 90 48 92 74 93 102 92 128 64 148 98 70 98 94 98','30 90 48 92 74 66 102 92 128 64 148 98 70 98 94 98'],
+['30 90 48 92 78 77 102 92 128 64 148 98 70 98 94 98','30 90 48 92 78 99 102 87 129 63 148 98 70 98 94 98'],
+['30 90 48 92 74 93 100 93 128 64 142 98 68 98 90 98','30 90 48 92 74 76 102 64 134 61 142 98 68 98 90 98'],
+['100 22 100 40 99 54 100 68 102 84 100 98 103 55 106 68','118 37 110 52 95 64 82 79 113 81 100 98 128 60 146 56'],
+['53 52 72 66 103 90 134 66 136 97 166 97 70 82 68 98','58 82 72 66 103 34 134 66 136 97 166 97 70 82 68 98'],
+['112 33 112 52 109 66 116 80 96 97 134 97 103 68 98 82','62 90 79 86 99 67 122 82 96 97 134 97 56 96 34 98']];
+const anim=(att,u,v,d,tag='animate',ex='')=>`<${tag} attributeName="${att}" ${ex} values="${u};${u};${v};${v};${u}" keyTimes="0;.15;.5;.65;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1" dur="${d}s" repeatCount="indefinite"/>`;
+const cap=(t,first,d,y)=>`<text x="100" y="${y}" text-anchor="middle" style="fill:var(--ink);stroke:none;font-size:11px;font-weight:800">${t}<animate attributeName="opacity" values="${first?'0;1;0':'1;0;1'}" keyTimes="0;.15;.65" calcMode="discrete" dur="${d}s" repeatCount="indefinite"/></text>`;
+const pic=(x,name)=>{
+  const [A,B]=poses[x].map(s=>{const [hx,hy,sx,sy,cx,cy,px,py,kx,ky,fx,fy,ex,ey,mx,my]=s.split(' ');
+    return {head:`${hx} ${hy}`,back:`M${sx} ${sy}Q${cx} ${cy} ${px} ${py}`,leg:`M${px} ${py}L${kx} ${ky}L${fx} ${fy}`,arm:`M${sx} ${sy}L${ex} ${ey}L${mx} ${my}`,px,py}});
+  const d=x===5?8:5,turn=x<3?-90:x===4?30:0;
+  const limb=(k,col,w,more='')=>`<path d="${A[k]}" style="stroke:${col};stroke-width:${w}" ${more}>${anim('d',A[k],B[k],d)}</path>`;
+  return `<svg viewBox="0 0 200 126" role="img" aria-label="Animation : ${name}"><rect x="12" y="103" width="176" height="6" rx="3" style="fill:var(--rest);stroke:none;opacity:.3"/>
+  ${limb('leg','var(--soft)',10,'transform="translate(7 -3)" opacity=".45"')}${limb('leg','var(--soft)',11)}${limb('back','var(--rest)',17)}
+  <g transform="translate(${A.head})">${anim('transform',A.head,B.head,d,'animateTransform','type="translate"')}<circle r="10" style="fill:#b9784f"/><path d="M-10 0A10 10 0 0 1 10 0Q0-7-10 0Z" transform="rotate(${turn})" style="fill:#2a1b14;stroke:none"/></g>
+  ${limb('arm','#b9784f',7)}<circle cx="${A.px}" cy="${A.py}" r="6" style="fill:var(--go);stroke:var(--card);stroke-width:2">${anim('cx',A.px,B.px,d)}${anim('cy',A.py,B.py,d)}<animate attributeName="r" values="5;8;5" dur="1.6s" repeatCount="indefinite"/></circle>${cap(moves[x][5],true,d,122)}${cap(moves[x][6],false,d,122)}</svg>`;
+};
+moves.forEach(([name,how,n,a,b,p1,p2,g],x)=>{
+  const el=document.createElement('div');el.className='move';
+  el.innerHTML=`${pic(x,name)}<h3>${name}</h3><p class="soft">${how}</p><button>Démarrer (${n>1?n+' répétitions':a+' secondes'})</button>`;
+  el.querySelector('button').onclick=()=>{
+    halt();$('demo').innerHTML=pic(x,name);extra=true;i=0;left=5;steps=[['Préparez-vous',5,false,name]];
+    for(let k=1;k<=n;k++)steps.push([p1,a,g,`${name} ${k}/${n}`],[p2,b,false,`${name} ${k}/${n}`]);
+    $('start').onclick();$('stage').scrollIntoView({behavior:'smooth'});
+  };
+  $('moves').appendChild(el);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)el.querySelector('svg').pauseAnimations();
+});
+$('kegelfig').innerHTML=`<svg viewBox="0 0 200 110" role="img" aria-label="Animation : le plancher pelvien remonte puis redescend"><path d="M45 20Q25 60 55 70M155 20Q180 55 148 76" style="stroke:var(--soft);stroke-width:9"/><ellipse cx="100" cy="42" rx="30" ry="20" style="fill:var(--rest);stroke:none;opacity:.35">${anim('cy',48,34,6)}</ellipse><path d="M55 70Q100 112 148 76" style="stroke:var(--go);stroke-width:8">${anim('d','M55 70Q100 112 148 76','M55 70Q100 60 148 76',6)}</path><text x="100" y="45" text-anchor="middle" style="fill:var(--ink);stroke:none;font-size:10px">vessie</text>${cap('Contractez : ça remonte',true,6,106)}${cap('Relâchez : ça redescend',false,6,106)}</svg>`;
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)$('kegelfig').firstChild.pauseAnimations();
+render();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
